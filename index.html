@@ -297,6 +297,9 @@
   .tabs.kinds button[data-k="pribadi"].on { background: #dfead0; }
   .cls.dl.ukm { background: #e8f0fa; }
   .dfoot { display: flex; justify-content: flex-end; align-items: flex-end; gap: 10px; margin-top: 20px; }
+  .cal-opts { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 4px; }
+  .cal-opts .btn { justify-content: center; text-decoration: none; }
+  .cal-note { font-size: 14px; }
   .dfoot .deco { margin-right: auto; display: flex; align-items: flex-end; gap: 2px; }
   .dfoot .deco .i-flowers { --s: .5; }
   .dfoot .deco .i-butterfly { --s: .45; margin-bottom: 30px; }
@@ -782,6 +785,23 @@
 </dialog>
 
 <!-- Dialog sync antar perangkat -->
+<!-- Dialog tambah ke kalender -->
+<dialog id="calDialog">
+  <span class="tape" aria-hidden="true"></span>
+  <div class="dbody">
+    <h3>Add to calendar</h3>
+    <p class="help" id="calInfo"></p>
+    <div class="cal-opts">
+      <a class="btn blue" id="calGoogle" target="_blank" rel="noopener"><span class="sp i-cal"></span>Google Calendar</a>
+      <a class="btn green" id="calIcs" download="deadline.ics"><span class="sp i-paw"></span>iPhone / other calendar</a>
+    </div>
+    <p class="help cal-note">The iPhone / other calendar option adds reminders 1 day and 2 hours before the deadline. Google Calendar uses your usual notification settings.</p>
+    <div class="dfoot">
+      <button class="btn" type="button" data-close>Close</button>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="syncDialog">
   <span class="tape" aria-hidden="true"></span>
   <div class="dbody">
@@ -983,6 +1003,7 @@ const TEXT = {
   taskUpdated: 'Task updated',
   taskAdded: 'Task added',
   taskDoneToast: 'Yay, one task done!',
+  addCal: 'Add to calendar',
   confirmDel: s => `Delete task "${s}"?`,
   importErr: 'Couldn\'t read the schedule. Make sure you copied from the <b>My Schedule</b> page and the month heading (e.g. "December 2026") was included.',
   importRead: (c, d) => `Found <b>${plural(c, 'class', 'classes')}</b> and <b>${plural(d, 'deadline', 'deadlines')}</b>.`,
@@ -1235,6 +1256,7 @@ function taskHtml(t) {
       ${t.notes ? `<div class="notes">${linkify(esc(t.notes))}</div>` : ''}
     </div>
     <div class="actions">
+      ${t.due && !t.done ? `<button class="btn icon" data-act="cal" title="${tr('addCal')}">${sp('i-cal', 'data-act="cal"')}</button>` : ''}
       <button class="btn icon" data-act="edit" title="${tr('edit')}">${sp('i-gear', 'data-act="edit"')}</button>
       <button class="btn icon" data-act="del" title="${tr('del')}">${sp('i-x', 'data-act="del"')}</button>
     </div>
@@ -1337,6 +1359,7 @@ document.getElementById('taskList').addEventListener('click', e => {
     if (t.done) toast(tr('taskDoneToast'));
   }
   if (act === 'edit') openTaskDialog(t);
+  if (act === 'cal') openCalDialog(t);
   if (act === 'del' && confirm(tr('confirmDel', t.title))) { state.tasks = state.tasks.filter(x => x.id !== id); save(); render(); }
 });
 
@@ -1407,6 +1430,35 @@ document.getElementById('wAdd').onclick = () => openTaskDialog(null);
 document.getElementById('wDone').onclick = () => showTasks('done');
 document.getElementById('wSeeAll').onclick = () => showTasks('open');
 document.getElementById('wSync').onclick = () => document.getElementById('btnSync').click();
+
+// ---------- Tambah ke kalender (pengingat dari kalender HP) ----------
+const calDialog = document.getElementById('calDialog');
+calDialog.addEventListener('click', e => { if (e.target.closest('[data-close]')) calDialog.close(); });
+const icsTime = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+const icsText = s => String(s || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/[,;]/g, m => '\\' + m);
+const icsFold = line => line.match(/.{1,73}/g).join('\r\n ');
+function openCalDialog(t) {
+  const end = new Date(t.due), start = new Date(end.getTime() - 30 * 6e4);
+  const title = `Deadline: ${t.title}`;
+  const details = [t.course, t.notes].filter(Boolean).join('\n\n');
+  document.getElementById('calInfo').innerHTML = `<b>${esc(t.title)}</b><br>${fmtDue(t.due)}`;
+  document.getElementById('calGoogle').href = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
+    action: 'TEMPLATE', text: title, dates: `${icsTime(start)}/${icsTime(end)}`, details
+  });
+  const ics = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Amira Tasks//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VEVENT', `UID:${t.id}@amira-tasks`, `DTSTAMP:${icsTime(new Date())}`,
+    `DTSTART:${icsTime(start)}`, `DTEND:${icsTime(end)}`, `SUMMARY:${icsText(title)}`,
+    ...(details ? [`DESCRIPTION:${icsText(details)}`] : []),
+    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText(title)}`, 'TRIGGER;RELATED=END:-P1D', 'END:VALARM',
+    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText(title)}`, 'TRIGGER;RELATED=END:-PT2H', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR'
+  ].map(icsFold).join('\r\n');
+  const a = document.getElementById('calIcs');
+  a.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
+  a.download = (t.title.replace(/[^\w\- ]+/g, '').trim().slice(0, 40) || 'deadline') + '.ics';
+  calDialog.showModal();
+}
 
 // ---------- Import ----------
 const importDialog = document.getElementById('importDialog');
