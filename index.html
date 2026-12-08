@@ -15,14 +15,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
 <script>
-  // Pasang tema sebelum halaman tampil supaya tidak berkedip. Tanpa pilihan tersimpan: ikuti tema perangkat.
-  (function () {
-    let t = null;
-    try { t = localStorage.getItem("tugasku-theme"); } catch (e) {}
-    if (t !== "dark" && t !== "light") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    document.documentElement.dataset.theme = t;
-  })();
+  // Tema ikut jam: terang 06.00–18.00, gelap 18.00–06.00. Tombol tema menimpa sementara sampai pergantian berikutnya.
+  // Dipasang sebelum halaman tampil supaya tidak berkedip.
+  function autoTheme(d) { const h = d.getHours(); return h >= 6 && h < 18 ? "light" : "dark"; }
+  function currentTheme() {
+    try {
+      const o = JSON.parse(localStorage.getItem("tugasku-theme-override") || "null");
+      if (o && o.until > Date.now() && (o.theme === "dark" || o.theme === "light")) return o.theme;
+    } catch (e) {}
+    return autoTheme(new Date());
+  }
+  document.documentElement.dataset.theme = currentTheme();
 </script>
+
 <style>
   /* Parkir Liar (Khurasan): file di assets/fonts, gratis untuk pribadi & komersial.
      Patrick Hand (Google Fonts, lisensi OFL): bebas dipakai. */
@@ -1020,14 +1025,33 @@ function tr(key, ...args) {
 }
 
 // ---------- Tema terang / gelap ----------
-const THEME_KEY = 'tugasku-theme';
+const THEME_KEY = 'tugasku-theme-override';
+try { localStorage.removeItem('tugasku-theme'); } catch (e) {} // pilihan lama (permanen) tidak dipakai lagi
+// Jam pergantian tema berikutnya (06.00 atau 18.00)
+function nextThemeSwitch(now = new Date()) {
+  const d = new Date(now); d.setMinutes(0, 0, 0);
+  const h = now.getHours();
+  if (h < 6) d.setHours(6); else if (h < 18) d.setHours(18); else { d.setDate(d.getDate() + 1); d.setHours(6); }
+  return d.getTime();
+}
 function setTheme(t, remember) {
   document.documentElement.dataset.theme = t;
-  if (remember) { try { localStorage.setItem(THEME_KEY, t); } catch (e) {} }
+  if (remember) {
+    try {
+      if (t === autoTheme(new Date())) localStorage.removeItem(THEME_KEY);
+      else localStorage.setItem(THEME_KEY, JSON.stringify({ theme: t, until: nextThemeSwitch() }));
+    } catch (e) {}
+  }
+  document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#161c2a' : '#fcfbf9';
   const b = document.getElementById('btnTheme');
   const label = t === 'dark' ? tr('toLight') : tr('toDark');
   b.setAttribute('aria-label', label); b.title = label;
 }
+// Cek ulang tiap menit dan saat app dibuka lagi, supaya tema berganti sendiri saat jam 06.00 / 18.00
+function refreshTheme() { const t = currentTheme(); if (t !== document.documentElement.dataset.theme) setTheme(t, false); }
+setInterval(refreshTheme, 60e3);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshTheme(); });
+
 
 let state = load();
 let statusFilter = 'open';
