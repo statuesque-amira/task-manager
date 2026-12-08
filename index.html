@@ -142,6 +142,7 @@
   .card h2 .count { color: var(--muted); font-size: 20px; }
   .row-head { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
   .row-head h2 { flex: 1; }
+  .add-btns { display: flex; gap: 8px; }
 
   /* ---------- Hero ---------- */
   .hero {
@@ -588,6 +589,10 @@
     .stat .n { font-size: 30px; }
     .cls .time { width: 78px; }
     .dfoot .deco { display: none; }
+    .add-btns { gap: 6px; }
+    .add-btns .btn { font-size: 15px; padding: 5px 9px; gap: 5px; }
+    .add-btns .btn .sp { --s: .2; }
+    .col-tasks .row-head h2 { font-size: 22px; }
     dialog form, dialog .dbody { padding: 22px 16px 16px; }
   }
   @media (max-width: 640px) {
@@ -605,7 +610,6 @@
   <span class="spacer"></span>
   <button class="btn small" id="btnTheme" aria-label="Switch to dark mode" title="Switch to dark mode"><svg class="theme-ico moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="theme-ico sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button>
   <button class="btn" id="btnImport" aria-label="Import from BINUS"><span class="sp i-cal"></span>Import<span class="lbl-long">&nbsp;from BINUS</span></button>
-  <button class="btn blue" id="btnAdd" aria-label="New task">New<span class="lbl-long">&nbsp;task</span> <span class="sp i-paw"></span></button>
 </header>
 
 <main>
@@ -670,7 +674,8 @@
   <section class="card col-tasks">
     <div class="row-head">
       <h2>Tasks <span class="count" id="taskCount"></span></h2>
-      <button class="btn small blue" id="btnBncc" title="Add a BNCC club task"><span class="sp i-bow"></span>BNCC task</button>
+      <div class="add-btns"><button class="btn small green" id="btnAdd" title="Add a new task"><span class="sp i-paw"></span>New task</button>
+      <button class="btn small blue" id="btnBncc" title="Add a BNCC club task"><span class="sp i-bow"></span>BNCC task</button></div>
     </div>
     <div class="toolbar">
       <label class="field search" style="margin:0">
