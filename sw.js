@@ -1,12 +1,13 @@
 // Simpan salinan aplikasi supaya tetap bisa dibuka tanpa internet.
 // Strategi: tampilkan dari cache dulu, lalu perbarui cache dari jaringan di latar belakang.
-const CACHE = "amira-tasks-v2";
+const CACHE = "amira-tasks-v3";
 const SHELL = [
   "./",
   "index.html",
   "manifest.webmanifest",
   "assets/tema-dalmatian.png",
   "assets/tema-dalmatian-gelap.png",
+  "assets/widget.png",
   "assets/fonts/ParkirLiar.otf",
   "assets/icons/icon-192.png",
   "assets/icons/icon-512.png"

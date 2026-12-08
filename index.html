@@ -435,6 +435,129 @@
   [data-theme="dark"] .import-head h3 { color: #2a3142; font-size: 21px; top: 84px; } /* di atas awan krem yang lebih ramping */
   [data-theme="dark"] .schedule .peek { top: -84px; }
 
+  /* ---------- Widget beranda (hanya di HP, aset dari assets/widget.png) ---------- */
+  .widgets { display: none; }
+  .wsp {
+    display: inline-block; flex-shrink: 0; --s: .5;
+    background: url("assets/widget.png") no-repeat;
+    width: calc(var(--w) * var(--s) * 1px); height: calc(var(--h) * var(--s) * 1px);
+    background-size: calc(1100 * var(--s) * 1px) auto;
+    background-position: calc(var(--x) * var(--s) * -1px) calc(var(--y) * var(--s) * -1px);
+  }
+  .w-dog-back { --x:517; --y:251; --w:136; --h:226; }
+  .w-dog-up { --x:0; --y:0; --w:150; --h:247; }
+  .w-grass { --x:657; --y:251; --w:241; --h:96; }
+  .w-plus { --x:712; --y:491; --w:87; --h:84; }
+  .w-check { --x:528; --y:491; --w:89; --h:85; }
+  .w-gear { --x:621; --y:491; --w:87; --h:85; }
+  .w-paw { --x:963; --y:491; --w:54; --h:52; }
+  .w-star { --x:1021; --y:491; --w:46; --h:45; }
+  .w-heart { --x:0; --y:587; --w:47; --h:44; }
+  .w-daisy { --x:904; --y:491; --w:55; --h:57; }
+  .w-fly { --x:103; --y:587; --w:34; --h:29; }
+  [data-theme="dark"] .w-grass { --x:0; --y:491; --w:250; --h:92; }
+  [data-theme="dark"] .w-plus { --x:346; --y:491; --w:86; --h:86; }
+  [data-theme="dark"] .w-check { --x:436; --y:491; --w:88; --h:86; }
+  [data-theme="dark"] .w-gear { --x:254; --y:491; --w:88; --h:87; }
+
+  .w-hero {
+    position: relative; aspect-ratio: 533 / 237;
+    background: url("assets/widget.png") no-repeat; background-size: 206.38% auto; background-position: 27.16% 0;
+  }
+  [data-theme="dark"] .w-hero { aspect-ratio: 513 / 236; background-size: 214.42% auto; background-position: 0 63.54%; }
+  .w-hero .next {
+    position: absolute; left: 19%; top: 6%; max-width: 38%;
+    background: rgba(255,254,251,.85); border: 1.5px solid #4a4740; border-radius: var(--r-sketch-sm);
+    padding: 3px 7px; font-size: 12px; line-height: 1.2; color: #3b3934;
+    overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+  }
+  .w-hero .next small { display: block; font-size: 11px; color: #6d6a63; }
+  [data-theme="dark"] .w-hero .next { background: rgba(28,36,58,.85); border-color: #8593a9; color: #f1ece2; }
+  [data-theme="dark"] .w-hero .next small { color: #c9cdd6; }
+
+  .wcard {
+    position: relative; overflow: hidden; min-width: 0;
+    border: 1.6px solid #4a4740; border-radius: var(--r-sketch); padding: 10px 12px;
+    background:
+      radial-gradient(ellipse at 12% 8%, rgba(255,255,255,.8), transparent 55%),
+      radial-gradient(ellipse at 95% 100%, rgba(222,212,190,.45), transparent 60%),
+      #f6f1e7;
+    box-shadow: 0 3px 0 rgba(59,57,52,.10); color: #3b3934;
+  }
+  [data-theme="dark"] .wcard {
+    border-color: #0c1018; color: #f1ece2; box-shadow: 0 3px 0 rgba(0,0,0,.25);
+    background:
+      radial-gradient(circle at 16% 18%, rgba(255,244,210,.95) 0 1px, transparent 1.8px),
+      radial-gradient(circle at 74% 12%, rgba(255,255,255,.8) 0 .8px, transparent 1.5px),
+      radial-gradient(circle at 88% 46%, rgba(255,240,200,.85) 0 1.2px, transparent 2px),
+      radial-gradient(circle at 42% 62%, rgba(255,255,255,.6) 0 .8px, transparent 1.5px),
+      radial-gradient(circle at 60% 34%, rgba(255,255,255,.55) 0 .8px, transparent 1.5px),
+      radial-gradient(circle at 28% 84%, rgba(255,255,255,.5) 0 .8px, transparent 1.5px),
+      radial-gradient(ellipse at 20% 0%, rgba(104,124,170,.45), transparent 60%),
+      radial-gradient(ellipse at 100% 100%, rgba(52,66,104,.6), transparent 60%),
+      #243050;
+  }
+  .wcard h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 19px; line-height: 1.1; display: flex; align-items: center; gap: 6px; }
+  .wtape { position: absolute; top: -3px; left: 50%; width: 54px; height: 16px; transform: translateX(-50%) rotate(-3deg); background: rgba(150,185,220,.75); border-radius: 2px; }
+  [data-theme="dark"] .wtape { background: rgba(160,180,210,.7); }
+  .w-foot { position: absolute; left: -6px; bottom: -6px; --s: .42; pointer-events: none; }
+
+  /* Kalender */
+  .w-cal { padding-top: 14px; padding-bottom: 30px; }
+  .w-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .w-cal-head b { font-family: var(--display); font-weight: 400; font-size: 20px; }
+  .w-cal-head button { background: none; border: none; font-size: 22px; line-height: 1; padding: 0 6px; color: inherit; }
+  .w-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 12.5px; row-gap: 1px; }
+  .w-cal-grid .wd { font-size: 12px; opacity: .7; }
+  .w-cal-grid .d { position: relative; height: 20px; line-height: 20px; border: none; background: none; padding: 0; font-size: 12.5px; color: inherit; }
+  .w-cal-grid .d.past { opacity: .45; }
+  .w-cal-grid .d.cls { font-weight: 700; }
+  .w-cal-grid .d.due::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #e0a93a; }
+  .w-cal-grid .d.late::after { background: var(--danger); }
+  .w-cal-grid .d.today { color: #fff; }
+  .w-cal-grid .d.today::before { content: ""; position: absolute; inset: 0; margin: auto; width: 21px; height: 21px; border-radius: 50%; background: #7c9fcc; z-index: -1; }
+  .w-cal-grid .d.today { z-index: 0; }
+
+  /* Progres hari ini */
+  .w-prog { display: flex; flex-direction: column; gap: 6px; padding-right: 10px; }
+  .w-prog h3 { padding-right: 4px; }
+  .w-prog h3 .spark { color: #e7b43c; font-size: 16px; transform: rotate(18deg); }
+  .w-prog-n { font-family: var(--display); font-size: 34px; line-height: 1; margin-top: 4px; }
+  .w-prog-n .sl { font-size: 26px; opacity: .8; margin: 0 2px; }
+  .w-bar { width: 58%; height: 10px; border-radius: 6px; background: rgba(124,159,204,.25); border: 1px solid rgba(74,71,64,.25); overflow: hidden; }
+  .w-bar i { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, #7c9fcc, #a8c5e8); transition: width .4s; }
+  [data-theme="dark"] .w-bar { background: rgba(255,255,255,.15); border-color: rgba(255,255,255,.2); }
+  [data-theme="dark"] .w-bar i { background: linear-gradient(90deg, #dfe6f2, #b9c6dc); }
+  .w-prog small { font-size: 13px; opacity: .8; max-width: 60%; line-height: 1.2; }
+  .w-prog .w-dog-back { position: absolute; right: -2px; bottom: -3px; --s: .44; }
+  .w-prog .w-foot { --s: .3; }
+
+  /* Tombol cepat */
+  .w-quick { display: flex; justify-content: space-around; }
+  .w-quick button { display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: none; padding: 0; color: var(--ink-soft); font-size: 14px; }
+  .w-quick .wsp { --s: .62; transition: transform .12s; }
+  .w-quick button:active .wsp { transform: scale(.92); }
+
+  /* To do */
+  .w-todo h3 { font-size: 21px; padding-bottom: 6px; border-bottom: 1.5px solid rgba(74,71,64,.25); margin-bottom: 4px; }
+  [data-theme="dark"] .w-todo h3 { border-color: rgba(255,255,255,.2); }
+  .w-todo h3 .wsp { --s: .44; }
+  [data-theme="dark"] .w-todo h3 .wsp { filter: invert(1) brightness(1.05); }
+  .w-todo h3 button { margin-left: auto; background: none; border: none; font-family: var(--hand); font-size: 15px; color: var(--blue-deep); text-decoration: underline; padding: 0; }
+  .w-item { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 17px; }
+  .w-item + .w-item { border-top: 1px dashed rgba(74,71,64,.18); }
+  [data-theme="dark"] .w-item + .w-item { border-color: rgba(255,255,255,.12); }
+  .w-item input.check { width: 22px; height: 22px; margin: 0; flex-shrink: 0; }
+  .w-item .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .w-item.done .t { text-decoration: line-through; opacity: .6; }
+  .w-item small { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .w-item small.late { color: var(--danger); }
+  .w-item small.soon { color: var(--warn); }
+  .w-todo-empty { display: flex; align-items: center; gap: 10px; padding: 8px 0 2px; font-size: 17px; }
+  .w-todo-empty .wsp { --s: .5; }
+  .w-todo { padding-bottom: 14px; }
+  .w-todo .deco { position: absolute; right: 8px; bottom: 4px; --s: .36; opacity: .95; pointer-events: none; }
+
   /* ---------- Layar kecil (ditaruh paling akhir supaya menimpa aturan di atas) ---------- */
   @media (max-width: 960px) {
     /* Di layar kecil: sapaan, ringkasan, tugas, lalu jadwal */
@@ -467,6 +590,12 @@
     .dfoot .deco { display: none; }
     dialog form, dialog .dbody { padding: 22px 16px 16px; }
   }
+  @media (max-width: 640px) {
+    /* Di HP: beranda berupa widget, lalu ringkasan, tugas, dan jadwal */
+    .hero { display: none; }
+    .widgets { order: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .w-hero, .w-quick, .w-todo { grid-column: span 2; }
+  }
 </style>
 </head>
 <body>
@@ -480,6 +609,38 @@
 </header>
 
 <main>
+  <section class="widgets" id="widgets" aria-label="Today at a glance">
+    <div class="w-hero" aria-label="A sleeping dalmatian puppy: You’ve got this!"><div class="next" id="wNext" hidden></div></div>
+    <div class="wcard w-cal">
+      <span class="wtape" aria-hidden="true"></span>
+      <div class="w-cal-head">
+        <button id="wCalPrev" aria-label="Previous month">‹</button>
+        <b id="wCalMonth"></b>
+        <button id="wCalNext" aria-label="Next month">›</button>
+      </div>
+      <div class="w-cal-grid" id="wCalGrid"></div>
+      <span class="wsp w-grass w-foot" aria-hidden="true"></span>
+    </div>
+    <div class="wcard w-prog">
+      <h3>Today’s Progress <span class="spark" aria-hidden="true">//</span></h3>
+      <div class="w-prog-n"><span id="wProgDone">0</span><span class="sl">/</span><span id="wProgTotal">0</span></div>
+      <div class="w-bar"><i id="wProgBar"></i></div>
+      <small id="wProgSub"></small>
+      <span class="wsp w-grass w-foot" aria-hidden="true"></span>
+      <span class="wsp w-dog-back" aria-hidden="true"></span>
+    </div>
+    <div class="w-quick">
+      <button id="wAdd"><span class="wsp w-plus" aria-hidden="true"></span>New task</button>
+      <button id="wDone"><span class="wsp w-check" aria-hidden="true"></span>Done list</button>
+      <button id="wSync"><span class="wsp w-gear" aria-hidden="true"></span>Sync</button>
+    </div>
+    <div class="wcard w-todo">
+      <h3><span class="wsp w-paw" aria-hidden="true"></span>To Do <button id="wSeeAll">See all</button></h3>
+      <div id="wTodoList"></div>
+      <span class="wsp w-daisy deco" aria-hidden="true"></span>
+    </div>
+  </section>
+
   <div class="col-side">
     <div class="hero" role="img" aria-label="Illustration of a dalmatian puppy in a flower field">
       <div class="greet"><b id="greetTitle">Hello!</b><span id="greetSub"></span></div>
@@ -936,6 +1097,7 @@ function render() {
   const now = new Date();
   document.getElementById('todayLabel').textContent = `${DAYS[now.getDay()]}, ${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
   renderStats();
+  renderWidgets();
   renderCourseFilter();
   renderTasks();
   renderWeek();
@@ -1172,6 +1334,74 @@ document.getElementById('taskList').addEventListener('click', e => {
   if (act === 'edit') openTaskDialog(t);
   if (act === 'del' && confirm(tr('confirmDel', t.title))) { state.tasks = state.tasks.filter(x => x.id !== id); save(); render(); }
 });
+
+// ---------- Widget beranda (HP) ----------
+let calOffset = 0;
+function renderWidgets() {
+  const now = new Date(), todayStr = ymd(now);
+  const wNext = document.getElementById('wNext'), nextClass = document.getElementById('nextClass');
+  wNext.innerHTML = nextClass.innerHTML; wNext.hidden = nextClass.hidden;
+
+  // Kalender bulan ini: hari ini dilingkari, titik = ada deadline, tebal = ada kelas
+  const m = new Date(now.getFullYear(), now.getMonth() + calOffset, 1);
+  const y = m.getFullYear(), mo = m.getMonth();
+  document.getElementById('wCalMonth').textContent = MONTHS[mo] + (y !== now.getFullYear() ? ` ${y}` : '');
+  const due = {};
+  state.tasks.filter(t => !t.done && t.due).forEach(t => (due[ymd(new Date(t.due))] ||= []).push(t));
+  const classDays = new Set(state.classes.map(c => c.date));
+  let html = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<span class="wd">${d}</span>`).join('');
+  html += '<span></span>'.repeat(m.getDay());
+  const last = new Date(y, mo + 1, 0).getDate();
+  for (let d = 1; d <= last; d++) {
+    const ds = ymd(new Date(y, mo, d));
+    const cls = ['d', ds === todayStr && 'today', ds < todayStr && 'past', due[ds] && 'due', due[ds] && ds < todayStr && 'late', classDays.has(ds) && 'cls'].filter(Boolean).join(' ');
+    html += `<button class="${cls}" data-day="${ds}">${d}</button>`;
+  }
+  document.getElementById('wCalGrid').innerHTML = html;
+  widgetDue = due;
+
+  // Progres hari ini: tugas dengan deadline hari ini + tugas yang selesai hari ini
+  const todays = state.tasks.filter(t => (t.due && ymd(new Date(t.due)) === todayStr) || (t.done && t.doneAt && ymd(new Date(t.doneAt)) === todayStr));
+  const done = todays.filter(t => t.done).length, total = todays.length;
+  document.getElementById('wProgDone').textContent = done;
+  document.getElementById('wProgTotal').textContent = total;
+  document.getElementById('wProgBar').style.width = total ? `${Math.round(done / total * 100)}%` : '0';
+  document.getElementById('wProgSub').textContent = !total ? 'Nothing due today' : done === total ? 'All done, yay!' : `${total - done} left today`;
+
+  // To do: 4 tugas terdekat yang belum selesai
+  const open = state.tasks.filter(t => !t.done).sort(byDue).slice(0, 4);
+  document.getElementById('wTodoList').innerHTML = open.length ? open.map(t => {
+    const rel = t.due ? relDue(t.due) : null;
+    return `<label class="w-item"><input type="checkbox" class="check" data-id="${t.id}" aria-label="${esc(tr('markDone', t.title))}"><span class="t">${esc(t.title)}</span>${rel ? `<small class="${rel.cls}">${rel.text}</small>` : ''}</label>`;
+  }).join('') : `<div class="w-todo-empty"><span class="wsp w-heart" aria-hidden="true"></span>${state.tasks.length ? 'All caught up!' : 'No tasks yet. Tap + to add one.'}</div>`;
+}
+let widgetDue = {};
+document.getElementById('wCalPrev').onclick = () => { calOffset--; renderWidgets(); };
+document.getElementById('wCalNext').onclick = () => { calOffset++; renderWidgets(); };
+document.getElementById('wCalGrid').addEventListener('click', e => {
+  const ds = e.target.dataset.day; if (!ds) return;
+  const d = new Date(ds + 'T00:00'), list = widgetDue[ds] || [];
+  const cls = state.classes.filter(c => c.date === ds).length;
+  const parts = [];
+  if (list.length) parts.push(`${plural(list.length, 'deadline', 'deadlines')}: ${list.map(t => t.title).join(', ')}`);
+  if (cls) parts.push(plural(cls, 'class', 'classes'));
+  toast(`${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}: ${parts.length ? parts.join(' · ') : 'nothing scheduled'}`);
+});
+document.getElementById('wTodoList').addEventListener('change', e => {
+  const t = state.tasks.find(x => x.id === e.target.dataset.id); if (!t) return;
+  t.done = e.target.checked; t.doneAt = t.done ? new Date().toISOString() : null;
+  e.target.closest('.w-item').classList.toggle('done', t.done);
+  save(); setTimeout(render, 450);
+  if (t.done) toast(tr('taskDoneToast'));
+});
+function showTasks(filter) {
+  if (filter) document.querySelector(`#statusTabs [data-f="${filter}"]`).click();
+  document.querySelector('.col-tasks').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+document.getElementById('wAdd').onclick = () => openTaskDialog(null);
+document.getElementById('wDone').onclick = () => showTasks('done');
+document.getElementById('wSeeAll').onclick = () => showTasks('open');
+document.getElementById('wSync').onclick = () => document.getElementById('btnSync').click();
 
 // ---------- Import ----------
 const importDialog = document.getElementById('importDialog');
