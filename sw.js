@@ -1,6 +1,6 @@
 // Simpan salinan aplikasi supaya tetap bisa dibuka tanpa internet.
 // Strategi: tampilkan dari cache dulu, lalu perbarui cache dari jaringan di latar belakang.
-const CACHE = "amira-tasks-v1";
+const CACHE = "amira-tasks-v2";
 const SHELL = [
   "./",
   "index.html",
@@ -29,7 +29,8 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   const ours = url.origin === location.origin;
-  const fonts = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
+  const fonts = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com" ||
+    (url.hostname === "www.gstatic.com" && url.pathname.startsWith("/firebasejs/"));
   if (!ours && !fonts) return;
   e.respondWith(
     caches.open(CACHE).then(async (cache) => {

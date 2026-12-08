@@ -266,11 +266,11 @@
   dialog form, dialog .dbody { padding: 24px 24px 20px; position: relative; max-height: calc(100dvh - 48px); overflow-y: auto; }
   dialog h3 { margin: 0 0 6px; font-family: var(--display); font-weight: 400; font-size: 26px; }
   label { display: block; font-family: var(--hand); font-size: 18px; color: var(--ink-soft); margin: 12px 0 4px; }
-  input[type=text], input[type=datetime-local], textarea, dialog select {
+  input[type=text], input[type=email], input[type=password], input[type=datetime-local], textarea, dialog select {
     width: 100%; padding: 8px 12px; border: 2px solid var(--line); border-radius: var(--r-sketch-sm);
     background: var(--paper-2); outline: none;
   }
-  input[type=text]:focus, input[type=datetime-local]:focus, textarea:focus, dialog select:focus { background: #fff; box-shadow: 0 0 0 3px rgba(168,197,232,.5); }
+  input[type=text]:focus, input[type=email]:focus, input[type=password]:focus, input[type=datetime-local]:focus, textarea:focus, dialog select:focus { background: #fff; box-shadow: 0 0 0 3px rgba(168,197,232,.5); }
   textarea { resize: vertical; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   @media (max-width: 520px) { .two { grid-template-columns: 1fr; } }
@@ -321,6 +321,22 @@
   footer { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: 15px; padding: 14px 16px 34px; }
   footer .i-bone { --s: .28; }
   footer button { background: none; border: none; color: var(--blue-deep); text-decoration: underline; font-size: 15px; padding: 0; }
+  footer .sync-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); margin-right: 5px; vertical-align: 1px; }
+  footer .sync-dot.on { background: #7fae6a; }
+  footer .sync-dot.wait { background: #e3b552; }
+  footer .sync-dot.err { background: var(--danger); }
+
+  /* ---------- Dialog sync ---------- */
+  #syncDialog { width: min(440px, 94vw); }
+  #syncDialog form { padding: 0; max-height: none; overflow: visible; }
+  .sync-google { width: 100%; justify-content: center; margin-top: 14px; }
+  .sync-or { display: flex; align-items: center; gap: 10px; margin: 16px 0 2px; color: var(--muted); font-size: 15px; }
+  .sync-or::before, .sync-or::after { content: ""; flex: 1; border-top: 1.5px dashed var(--line); opacity: .35; }
+  .sync-links { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; font-size: 15px; }
+  .sync-links button { background: none; border: none; padding: 0; color: var(--blue-deep); text-decoration: underline; font-size: 15px; }
+  .sync-msg { min-height: 1.4em; margin-top: 10px; font-size: 15px; color: var(--danger); }
+  .sync-msg.ok { color: var(--ink-soft); }
+  .sync-user { margin-top: 10px; padding: 10px 12px; border: 1.5px dashed var(--line); border-radius: 10px; font-size: 16px; overflow-wrap: anywhere; }
 
   /* ---------- Mode gelap (html[data-theme="dark"]) ----------
      Memakai assets/tema-dalmatian-gelap.png (versi transparan dari tema-dalmatian-gelap.webp).
@@ -389,7 +405,7 @@
   [data-theme="dark"] .hero .greet span { color: #d6dcea; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
   [data-theme="dark"] .hero .next { background: rgba(35,42,59,.9); }
   [data-theme="dark"] .field:focus-within,
-  [data-theme="dark"] input[type=text]:focus, [data-theme="dark"] input[type=datetime-local]:focus,
+  [data-theme="dark"] input[type=text]:focus, [data-theme="dark"] input[type=email]:focus, [data-theme="dark"] input[type=password]:focus, [data-theme="dark"] input[type=datetime-local]:focus,
   [data-theme="dark"] textarea:focus, [data-theme="dark"] dialog select:focus { background: #343c50; box-shadow: 0 0 0 3px rgba(133,147,169,.45); }
   [data-theme="dark"] .tabs button.on,
   [data-theme="dark"] .tabs.kinds button.on { background: var(--navy); }
@@ -530,7 +546,8 @@
 
 <footer>
   <span class="sp i-bone"></span>
-  <span>Data is saved in this browser only.</span>
+  <span id="syncStatus"><span class="sync-dot" id="syncDot"></span><span id="syncText">Data is saved in this browser only.</span></span>
+  <button id="btnSync">Sync across devices</button> ·
   <button id="btnBackup">Download backup</button> ·
   <button id="btnRestore">Restore backup</button>
   <input type="file" id="restoreFile" accept="application/json" hidden>
@@ -595,6 +612,42 @@
       <button class="btn" id="importCancel">Cancel</button>
       <button class="btn blue" id="importGo" disabled>Import <span class="sp i-paw"></span></button>
     </div>
+  </div>
+</dialog>
+
+<!-- Dialog sync antar perangkat -->
+<dialog id="syncDialog">
+  <span class="tape" aria-hidden="true"></span>
+  <div class="dbody">
+    <h3>Sync across devices</h3>
+    <div id="syncOut">
+      <p class="help">Sign in with the same account on your laptop and phone. Your tasks and schedule will stay the same everywhere, even after editing offline.</p>
+      <button class="btn blue sync-google" id="syncGoogle" type="button">Sign in with Google</button>
+      <div class="sync-or">or use email</div>
+      <form id="syncEmailForm">
+        <label for="syncEmail">Email</label>
+        <input type="email" id="syncEmail" autocomplete="username" required>
+        <label for="syncPass">Password</label>
+        <input type="password" id="syncPass" autocomplete="current-password" minlength="6" required>
+        <div class="sync-links">
+          <button type="button" id="syncForgot">Forgot password?</button>
+          <button type="button" id="syncCreate">Create a new account</button>
+        </div>
+        <div class="dfoot">
+          <button class="btn" type="button" data-close>Cancel</button>
+          <button class="btn green" type="submit" id="syncEmailGo">Sign in <span class="sp i-paw"></span></button>
+        </div>
+      </form>
+    </div>
+    <div id="syncIn" hidden>
+      <div class="sync-user">Signed in as <b id="syncWho"></b></div>
+      <p class="help" id="syncInfo"></p>
+      <div class="dfoot">
+        <button class="btn" type="button" id="syncSignOut">Sign out</button>
+        <button class="btn blue" type="button" data-close>Done <span class="sp i-paw"></span></button>
+      </div>
+    </div>
+    <div class="sync-msg" id="syncMsg" role="status"></div>
   </div>
 </dialog>
 
@@ -806,23 +859,41 @@ function normalizeKind(t) {
 }
 function normalizeTask(t) { t.prio = normalizePrio(t.prio); t.kind = normalizeKind(t); }
 function kindChip(k) { return `<span class="kind ${k}">${sp(KINDS[k].icon)}${KINDS[k].label}</span>`; }
+// Bentuk data yang disimpan. updatedAt dipakai sync untuk tahu versi mana yang lebih baru.
+function cleanState(s) {
+  if (!s || !Array.isArray(s.tasks)) return null;
+  s.tasks.forEach(normalizeTask);
+  return { tasks: s.tasks, classes: s.classes || [], lastImport: s.lastImport || null, updatedAt: s.updatedAt || 0 };
+}
 function load() {
   try {
-    const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && Array.isArray(s.tasks)) {
-      s.tasks.forEach(normalizeTask);
-      return { tasks: s.tasks, classes: s.classes || [], lastImport: s.lastImport || null };
-    }
+    const s = cleanState(JSON.parse(localStorage.getItem(KEY)));
+    if (s) return s;
   } catch (e) {}
-  return { tasks: [], classes: [], lastImport: null };
+  return { tasks: [], classes: [], lastImport: null, updatedAt: 0 };
 }
 let storageWarned = false;
-function save() {
+function writeLocal() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); }
   catch (e) {
     if (!storageWarned) { storageWarned = true; setTimeout(() => toast(tr('storageFail')), 3000); }
   }
 }
+// Setiap perubahan dari pengguna: simpan di browser, lalu kirim ke cloud kalau sync aktif.
+function save() {
+  state.updatedAt = Date.now();
+  writeLocal();
+  if (window.taskSync) window.taskSync.push();
+}
+// Dipakai modul sync (script type="module" di bawah).
+window.taskStore = {
+  get: () => state,
+  // Ganti seluruh data dengan versi dari perangkat lain, tanpa mengirim balik ke cloud.
+  replace(s) {
+    const c = cleanState(s); if (!c) return false;
+    state = c; writeLocal(); render(); return true;
+  }
+};
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const pad = n => String(n).padStart(2, '0');
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -1187,8 +1258,7 @@ document.getElementById('restoreFile').onchange = async e => {
     const s = JSON.parse(await f.text());
     if (!Array.isArray(s.tasks)) throw new Error();
     if (!confirm(tr('confirmRestore'))) return;
-    s.tasks.forEach(normalizeTask);
-    state = { tasks: s.tasks, classes: s.classes || [], lastImport: s.lastImport || null };
+    state = cleanState(s);
     save(); render(); toast(tr('restored'));
   } catch { alert(tr('badBackup')); }
   e.target.value = '';
@@ -1211,6 +1281,158 @@ setInterval(() => { renderStats(); renderTasks(); }, 60000);
 // Pasang service worker supaya bisa di-install di HP dan dibuka offline (hanya lewat http/https).
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+
+<script type="module">
+// ---------- Sync antar perangkat (Firebase: login + Firestore) ----------
+// Konfigurasi web Firebase memang boleh publik; yang melindungi data adalah aturan
+// Firestore (hanya pemilik akun yang bisa membaca/menulis users/{uid}).
+const FIREBASE_CONFIG = null; // diisi dengan config dari Firebase console
+const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
+const SYNC_UID_KEY = 'tugasku-sync-uid'; // akun terakhir yang pernah sync di perangkat ini
+
+const $ = id => document.getElementById(id);
+const dlg = $('syncDialog');
+const msg = (t, ok) => { $('syncMsg').textContent = t || ''; $('syncMsg').className = 'sync-msg' + (ok ? ' ok' : ''); };
+function status(kind, text) { $('syncDot').className = 'sync-dot ' + kind; $('syncText').textContent = text; }
+
+dlg.addEventListener('click', e => { if (e.target.closest('[data-close]')) dlg.close(); });
+$('btnSync').onclick = () => { msg(''); dlg.showModal(); };
+
+if (!FIREBASE_CONFIG) {
+  $('syncGoogle').disabled = true; $('syncEmailGo').disabled = true;
+  $('btnSync').onclick = () => { msg('Sync is not set up yet.'); dlg.showModal(); };
+} else {
+  start().catch(e => { console.error(e); status('err', 'Sync unavailable (offline?).'); });
+}
+
+async function start() {
+  const [{ initializeApp }, A, F] = await Promise.all([
+    import(FB + 'firebase-app.js'), import(FB + 'firebase-auth.js'), import(FB + 'firebase-firestore.js')
+  ]);
+  const app = initializeApp(FIREBASE_CONFIG);
+  const auth = A.getAuth(app);
+  const db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) });
+
+  let ref = null, unsub = null, pushTimer = null, ready = false;
+
+  const errText = e => ({
+    'auth/invalid-credential': 'Wrong email or password.',
+    'auth/wrong-password': 'Wrong email or password.',
+    'auth/user-not-found': 'No account with that email yet. Tap “Create a new account”.',
+    'auth/email-already-in-use': 'That email already has an account. Just sign in.',
+    'auth/weak-password': 'Password needs at least 6 characters.',
+    'auth/invalid-email': 'That email doesn’t look right.',
+    'auth/network-request-failed': 'No internet connection.',
+    'auth/too-many-requests': 'Too many tries. Wait a bit and try again.',
+    'auth/unauthorized-domain': 'This website isn’t allowed in Firebase yet (Authorized domains).',
+    'auth/operation-not-allowed': 'This sign-in method isn’t turned on in Firebase yet.'
+  }[e.code] || e.message);
+
+  // Kirim data ke cloud (ditunda sebentar supaya ketikan beruntun jadi satu kiriman).
+  function push() {
+    if (!ref || !ready) return;
+    clearTimeout(pushTimer);
+    status('wait', 'Saving…');
+    pushTimer = setTimeout(() => {
+      const s = window.taskStore.get();
+      F.setDoc(ref, { json: JSON.stringify(s), updatedAt: s.updatedAt || Date.now() })
+        .catch(e => { console.error(e); status('err', 'Sync error: ' + (e.code || e.message)); });
+    }, 600);
+  }
+  window.taskSync = { push };
+
+  // Gabungkan data perangkat ini dengan data di cloud saat pertama kali login di perangkat ini.
+  function merge(local, remote) {
+    const byId = new Map(), byKey = new Map();
+    for (const t of [...remote.tasks, ...local.tasks]) {
+      if (byId.has(t.id)) continue;
+      if (t.key && byKey.has(t.key)) { const o = byKey.get(t.key); if (t.done) o.done = true; continue; }
+      byId.set(t.id, t); if (t.key) byKey.set(t.key, t);
+    }
+    const newer = (local.lastImport || '') > (remote.lastImport || '') ? local : remote;
+    return { tasks: [...byId.values()], classes: newer.classes, lastImport: newer.lastImport, updatedAt: Date.now() };
+  }
+
+  A.onAuthStateChanged(auth, async user => {
+    if (unsub) { unsub(); unsub = null; }
+    ref = null; ready = false;
+    $('syncOut').hidden = !!user; $('syncIn').hidden = !user;
+    if (!user) { status('', 'Data is saved in this browser only.'); $('btnSync').textContent = 'Sync across devices'; return; }
+
+    $('syncWho').textContent = user.email || user.displayName || 'your account';
+    $('btnSync').textContent = 'Sync settings';
+    status('wait', 'Syncing…');
+    ref = F.doc(db, 'users', user.uid);
+
+    // Perangkat ini belum pernah sync dengan akun ini: gabungkan dulu, jangan saling timpa.
+    if (localStorage.getItem(SYNC_UID_KEY) !== user.uid) {
+      try {
+        const snap = await F.getDocFromServer(ref);
+        const local = window.taskStore.get();
+        if (snap.exists()) {
+          const remote = JSON.parse(snap.data().json);
+          window.taskStore.replace(local.tasks.length || local.classes.length ? merge(local, remote) : remote);
+        }
+        localStorage.setItem(SYNC_UID_KEY, user.uid);
+        ready = true; push();
+      } catch (e) {
+        console.error(e);
+        status('err', 'Can’t reach the cloud. Connect to the internet to finish setting up sync.');
+        return;
+      }
+    }
+    ready = true;
+
+    unsub = F.onSnapshot(ref, { includeMetadataChanges: true }, snap => {
+      const pending = snap.metadata.hasPendingWrites;
+      if (snap.exists() && !pending) {
+        const d = snap.data();
+        if ((d.updatedAt || 0) > (window.taskStore.get().updatedAt || 0)) window.taskStore.replace(JSON.parse(d.json));
+      }
+      if (!snap.exists() && !pending) push();
+      if (pending) status('wait', navigator.onLine ? 'Saving…' : 'Offline — changes will sync later.');
+      else if (snap.metadata.fromCache && !navigator.onLine) status('wait', 'Offline — showing saved copy.');
+      else status('on', 'Synced with ' + (user.email || 'your account') + '.');
+      $('syncInfo').textContent = 'Changes on this device are sent automatically. Open the app on your other devices with the same account to see them.';
+    }, e => { console.error(e); status('err', 'Sync error: ' + (e.code || e.message)); });
+  });
+
+  // ---- Tombol login ----
+  $('syncGoogle').onclick = async () => {
+    msg('');
+    const provider = new A.GoogleAuthProvider();
+    try { await A.signInWithPopup(auth, provider); dlg.close(); }
+    catch (e) {
+      if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
+        try { await A.signInWithRedirect(auth, provider); } catch (e2) { msg(errText(e2)); }
+      } else if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') msg(errText(e));
+    }
+  };
+  A.getRedirectResult(auth).catch(e => { msg(errText(e)); });
+
+  const creds = () => [$('syncEmail').value.trim(), $('syncPass').value];
+  $('syncEmailForm').onsubmit = async e => {
+    e.preventDefault(); msg('');
+    try { await A.signInWithEmailAndPassword(auth, ...creds()); dlg.close(); } catch (err) { msg(errText(err)); }
+  };
+  $('syncCreate').onclick = async () => {
+    if (!$('syncEmailForm').reportValidity()) return;
+    msg('');
+    try { await A.createUserWithEmailAndPassword(auth, ...creds()); dlg.close(); toast('Account created. Sync is on!'); }
+    catch (err) { msg(errText(err)); }
+  };
+  $('syncForgot').onclick = async () => {
+    const email = $('syncEmail').value.trim();
+    if (!email) { msg('Type your email first.'); $('syncEmail').focus(); return; }
+    try { await A.sendPasswordResetEmail(auth, email); msg('Password reset email sent. Check your inbox.', true); }
+    catch (err) { msg(errText(err)); }
+  };
+  $('syncSignOut').onclick = async () => {
+    await A.signOut(auth);
+    msg('Signed out. Your data stays on this device.', true);
+  };
 }
 </script>
 </body>
