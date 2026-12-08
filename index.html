@@ -1288,7 +1288,14 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 // ---------- Sync antar perangkat (Firebase: login + Firestore) ----------
 // Konfigurasi web Firebase memang boleh publik; yang melindungi data adalah aturan
 // Firestore (hanya pemilik akun yang bisa membaca/menulis users/{uid}).
-const FIREBASE_CONFIG = null; // diisi dengan config dari Firebase console
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDM9na4TX6e1GVCilQvwZp3OdSGWgNP8sI",
+  authDomain: "amira-tasks.firebaseapp.com",
+  projectId: "amira-tasks",
+  storageBucket: "amira-tasks.firebasestorage.app",
+  messagingSenderId: "806371132143",
+  appId: "1:806371132143:web:5c17687d959c53cbfe911a"
+};
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 const SYNC_UID_KEY = 'tugasku-sync-uid'; // akun terakhir yang pernah sync di perangkat ini
 
