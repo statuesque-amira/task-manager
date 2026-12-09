@@ -302,6 +302,15 @@
   .tabs.kinds button[data-k="pribadi"].on { background: #dfead0; }
   .cls.dl.ukm { background: #e8f0fa; }
   .dfoot { display: flex; justify-content: flex-end; align-items: flex-end; gap: 10px; margin-top: 20px; }
+  .ask-opts { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 4px; }
+  .ask-opts .btn { justify-content: flex-start; font-size: 17px; }
+  .ask-opts .btn.on { background: linear-gradient(150deg, #a2c1e7, #bcd4ef 55%, #9ebee6); }
+  [data-theme="dark"] .ask-opts .btn.on { background: #4a5f86; }
+  #askTask { width: 100%; }
+  .w-ask { width: 54px; height: 52px; border-radius: 50%; border: 1.6px solid #4a4740; display: grid; place-items: center;
+    background: radial-gradient(circle at 30% 25%, #fffdf8, #f1ebdf 70%); }
+  .w-ask .wsp { --s: .6 !important; }
+  [data-theme="dark"] .w-ask { border-color: #0c1018; background: radial-gradient(circle at 30% 25%, #3a4870, #243050 70%); }
   .cal-opts { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 4px; }
   .cal-opts .btn { justify-content: center; text-decoration: none; }
   .cal-note { font-size: 14px; }
@@ -605,7 +614,7 @@
   }
   @media (max-width: 640px) {
     /* Di HP: beranda berupa widget, lalu ringkasan, tugas, dan jadwal */
-    .hero { display: none; }
+    .hero, .ask-head { display: none; }
     .widgets { order: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .w-hero, .w-quick, .w-todo { grid-column: span 2; }
   }
@@ -617,6 +626,7 @@
   <span class="today" id="todayLabel"></span>
   <span class="spacer"></span>
   <button class="btn small" id="btnTheme" aria-label="Switch to dark mode" title="Switch to dark mode"><svg class="theme-ico moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="theme-ico sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button>
+  <button class="btn small ask-head" id="btnAsk" aria-label="Ask Claude"><span class="sp i-butterfly"></span>Ask Claude</button>
   <button class="btn" id="btnImport" aria-label="Import from BINUS"><span class="sp i-cal"></span>Import<span class="lbl-long">&nbsp;from BINUS</span></button>
 </header>
 
@@ -644,6 +654,7 @@
     <div class="w-quick">
       <button id="wAdd"><span class="wsp w-plus" aria-hidden="true"></span>New task</button>
       <button id="wDone"><span class="wsp w-check" aria-hidden="true"></span>Done list</button>
+      <button id="wAsk"><span class="w-ask"><span class="wsp w-star" aria-hidden="true"></span></span>Ask Claude</button>
       <button id="wSync"><span class="wsp w-gear" aria-hidden="true"></span>Sync</button>
     </div>
     <div class="wcard w-todo">
@@ -790,6 +801,30 @@
 </dialog>
 
 <!-- Dialog sync antar perangkat -->
+<!-- Dialog tanya Claude -->
+<dialog id="askDialog">
+  <span class="tape" aria-hidden="true"></span>
+  <div class="dbody">
+    <h3>Ask Claude</h3>
+    <p class="help">Opens Claude with your tasks and schedule already filled in. Just check the message and press send.</p>
+    <div class="ask-opts">
+      <button class="btn" type="button" data-ask="today"><span class="sp i-paw"></span>What should I focus on today?</button>
+      <button class="btn" type="button" data-ask="week"><span class="sp i-cal"></span>Plan my study week</button>
+      <button class="btn" type="button" data-ask="break"><span class="sp i-flower"></span>Break a task into small steps</button>
+    </div>
+    <div id="askPick" hidden>
+      <label for="askTask">Which task?</label>
+      <select id="askTask"></select>
+    </div>
+    <label for="askOwn">Or ask your own question</label>
+    <textarea id="askOwn" rows="2" placeholder="e.g. How should I study for the Linear Algebra exam?"></textarea>
+    <div class="dfoot">
+      <button class="btn" type="button" data-close>Close</button>
+      <button class="btn blue" type="button" id="askGo">Ask Claude <span class="sp i-butterfly"></span></button>
+    </div>
+  </div>
+</dialog>
+
 <!-- Dialog tambah ke kalender -->
 <dialog id="calDialog">
   <span class="tape" aria-hidden="true"></span>
@@ -1484,6 +1519,68 @@ function openCalDialog(t) {
   calDialog.showModal();
 }
 
+
+// ---------- Tanya Claude: buka claude.ai dengan pesan yang sudah terisi ----------
+const askDialog = document.getElementById('askDialog');
+let askMode = '';
+function openAskDialog() {
+  askMode = '';
+  askDialog.querySelectorAll('[data-ask]').forEach(b => b.classList.remove('on'));
+  document.getElementById('askPick').hidden = true;
+  document.getElementById('askOwn').value = '';
+  const open = state.tasks.filter(t => !t.done).sort(byDue);
+  document.getElementById('askTask').innerHTML = open.map(t => `<option value="${t.id}">${esc(t.title)}${t.course ? ` (${esc(t.course)})` : ''}</option>`).join('');
+  askDialog.showModal();
+}
+askDialog.addEventListener('click', e => {
+  if (e.target.closest('[data-close]')) return askDialog.close();
+  const b = e.target.closest('[data-ask]'); if (!b) return;
+  askMode = askMode === b.dataset.ask ? '' : b.dataset.ask;
+  askDialog.querySelectorAll('[data-ask]').forEach(x => x.classList.toggle('on', x.dataset.ask === askMode));
+  document.getElementById('askPick').hidden = askMode !== 'break';
+});
+function askContext() {
+  const now = new Date(), todayStr = ymd(now);
+  const lines = [`Hari ini: ${DAYS[now.getDay()]}, ${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}, jam ${pad(now.getHours())}:${pad(now.getMinutes())}.`, '', 'Tugas yang belum selesai:'];
+  const open = state.tasks.filter(t => !t.done).sort(byDue).slice(0, 25);
+  if (!open.length) lines.push('- (tidak ada)');
+  open.forEach(t => {
+    const bits = [t.course, t.due ? `deadline ${fmtDue(t.due)}${new Date(t.due) < now ? ' (TERLAMBAT)' : ''}` : 'tanpa deadline', PRIO[t.prio || ''].label && `prioritas ${PRIO[t.prio].label}`].filter(Boolean);
+    lines.push(`- ${t.title} — ${bits.join(', ')}`);
+  });
+  const end = ymd(new Date(now.getTime() + 7 * 864e5));
+  const cls = state.classes.filter(c => c.date >= todayStr && c.date <= end).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  if (cls.length) {
+    lines.push('', 'Jadwal kuliah 7 hari ke depan:');
+    cls.forEach(c => { const d = new Date(c.date + 'T00:00'); lines.push(`- ${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}, ${c.start}–${c.end}: ${c.course}`); });
+  }
+  return lines.join('\n');
+}
+function buildAskPrompt() {
+  const own = document.getElementById('askOwn').value.trim();
+  const intro = 'Aku mahasiswa BINUS Malang. Ini data dari task manager-ku.';
+  let q;
+  if (askMode === 'today') q = 'Hari ini sebaiknya aku fokus ke mana dulu? Susun urutan pengerjaan yang realistis untuk hari ini, dengan perkiraan waktunya.';
+  else if (askMode === 'week') q = 'Bantu aku susun jadwal belajar dan pengerjaan tugas untuk 7 hari ke depan, dengan memperhitungkan jadwal kuliahku dan deadline yang paling dekat.';
+  else if (askMode === 'break') {
+    const t = state.tasks.find(x => x.id === document.getElementById('askTask').value);
+    if (t) q = `Bantu aku pecah tugas "${t.title}"${t.course ? ` (${t.course})` : ''} jadi langkah-langkah kecil yang bisa langsung dikerjakan, lengkap dengan perkiraan waktu tiap langkah.${t.notes ? `\nCatatan tugas: ${t.notes}` : ''}`;
+  }
+  if (own) q = q ? `${q}\n\n${own}` : own;
+  if (!q) return null;
+  return `${intro}\n\n${askContext()}\n\n${q}`;
+}
+document.getElementById('askGo').onclick = () => {
+  const p = buildAskPrompt();
+  if (!p) { toast('Pick a question or type your own first.'); return; }
+  const a = document.createElement('a');
+  a.href = 'https://claude.ai/new?q=' + encodeURIComponent(p.slice(0, 6000));
+  a.target = '_blank'; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  askDialog.close();
+};
+document.getElementById('btnAsk').onclick = openAskDialog;
+document.getElementById('wAsk').onclick = openAskDialog;
 // ---------- Import ----------
 const importDialog = document.getElementById('importDialog');
 const importText = document.getElementById('importText');
